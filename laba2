@@ -1,0 +1,296 @@
+#include <iostream>
+#include <random>
+#include <chrono>
+#include <cmath>
+
+using namespace std;
+using namespace std::chrono;
+
+const int N = 100;
+
+void printArray(int arr[], int n) {
+    for (int i = 0; i < n; i++) {
+        cout << arr[i] << " ";
+    }
+    cout << "\n\n";
+}
+
+void copyArray(int source[], int dest[], int n) {
+    for (int i = 0; i < n; i++) {
+        dest[i] = source[i];
+    }
+}
+
+void bubbleSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+void insertionSort(int arr[], int n) {
+    for (int i = 1; i < n; i++) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
+    }
+}
+
+void selectionSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int minIdx = i;
+        for (int j = i + 1; j < n; j++) {
+            if (arr[j] < arr[minIdx]) {
+                minIdx = j;
+            }
+        }
+        int temp = arr[minIdx];
+        arr[minIdx] = arr[i];
+        arr[i] = temp;
+    }
+}
+
+void gnomeSort(int arr[], int n) {
+    int index = 0;
+    while (index < n) {
+        if (index == 0 || arr[index] >= arr[index - 1]) {
+            index++;
+        }
+        else {
+            int temp = arr[index];
+            arr[index] = arr[index - 1];
+            arr[index - 1] = temp;
+            index--;
+        }
+    }
+}
+
+void quickSort(int arr[], int left, int right) {
+    int i = left, j = right;
+    int pivot = arr[(left + right) / 2];
+
+    while (i <= j) {
+        while (arr[i] < pivot) i++;
+        while (arr[j] > pivot) j--;
+        if (i <= j) {
+            int temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+            i++;
+            j--;
+        }
+    }
+
+    if (left < j) quickSort(arr, left, j);
+    if (i < right) quickSort(arr, i, right);
+}
+
+int binarySearch(int arr[], int n, int target) {
+    int left = 0;
+    int right = n - 1;
+    while (left <= right) {
+        int mid = left + (right - left) / 2;
+        if (arr[mid] == target) {
+            return mid;
+        }
+        if (arr[mid] < target) {
+            left = mid + 1;
+        }
+        else {
+            right = mid - 1;
+        }
+    }
+    return -1;
+}
+
+int linearSearch(int arr[], int n, int target) {
+    for (int i = 0; i < n; i++) {
+        if (arr[i] == target) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    int original[N];
+    int arr[N];
+
+    cout << "--- 1. Создание массива из " << N << " элементов ---\n";
+    cout << "Выберите способ заполнения (1 - случайные числа, 2 - вручную): ";
+    int choice;
+    cin >> choice;
+
+    if (choice == 2) {
+        cout << "Введите " << N << " целых чисел:\n";
+        for (int i = 0; i < N; i++) {
+            cin >> original[i];
+        }
+    }
+    else {
+        mt19937 gen(random_device{}());
+        uniform_int_distribution<> dist(-99, 99);
+        for (int i = 0; i < N; i++) {
+            original[i] = dist(gen);
+        }
+    }
+
+    cout << "\nИсходный массив:\n";
+    printArray(original, N);
+
+    cout << "--- 2. Сортировка массива и замер времени ---\n";
+
+    copyArray(original, arr, N);
+    auto t1 = steady_clock::now();
+    bubbleSort(arr, N);
+    auto t2 = steady_clock::now();
+    cout << "Bubble sort:    " << duration_cast<nanoseconds>(t2 - t1).count() << " нс\n";
+
+    copyArray(original, arr, N);
+    t1 = steady_clock::now();
+    insertionSort(arr, N);
+    t2 = steady_clock::now();
+    cout << "Insertion sort: " << duration_cast<nanoseconds>(t2 - t1).count() << " нс\n";
+
+    copyArray(original, arr, N);
+    t1 = steady_clock::now();
+    selectionSort(arr, N);
+    t2 = steady_clock::now();
+    cout << "Selection sort: " << duration_cast<nanoseconds>(t2 - t1).count() << " нс\n";
+
+    copyArray(original, arr, N);
+    t1 = steady_clock::now();
+    gnomeSort(arr, N);
+    t2 = steady_clock::now();
+    cout << "Gnome sort:     " << duration_cast<nanoseconds>(t2 - t1).count() << " нс\n";
+
+    copyArray(original, arr, N);
+    t1 = steady_clock::now();
+    quickSort(arr, 0, N - 1);
+    t2 = steady_clock::now();
+    cout << "Quick sort:     " << duration_cast<nanoseconds>(t2 - t1).count() << " нс\n";
+
+    cout << "\nОтсортированный массив:\n";
+    printArray(arr, N);
+
+    cout << "--- 3. Поиск минимума и максимума ---\n";
+
+    t1 = steady_clock::now();
+    int minUnsorted = original[0];
+    int maxUnsorted = original[0];
+    for (int i = 1; i < N; i++) {
+        if (original[i] < minUnsorted) minUnsorted = original[i];
+        if (original[i] > maxUnsorted) maxUnsorted = original[i];
+    }
+    t2 = steady_clock::now();
+    cout << "Неотсортированный: min = " << minUnsorted << ", max = " << maxUnsorted
+        << " (время: " << duration_cast<nanoseconds>(t2 - t1).count() << " нс)\n";
+
+    t1 = steady_clock::now();
+    int minSorted = arr[0];
+    int maxSorted = arr[N - 1];
+    t2 = steady_clock::now();
+    cout << "Отсортированный:   min = " << minSorted << ", max = " << maxSorted
+        << " (время: " << duration_cast<nanoseconds>(t2 - t1).count() << " нс)\n\n";
+
+    cout << "--- 4. Среднее значение min и max ---\n";
+    int avg = round((minSorted + maxSorted) / 2.0);
+    cout << "Среднее значение (с округлением): " << avg << "\n";
+
+    t1 = steady_clock::now();
+    int countUnsorted = 0;
+    cout << "Индексы в неотсортированном массиве: ";
+    for (int i = 0; i < N; i++) {
+        if (original[i] == avg) {
+            cout << i << " ";
+            countUnsorted++;
+        }
+    }
+    t2 = steady_clock::now();
+    if (countUnsorted == 0) cout << "нет";
+    cout << "\nКоличество: " << countUnsorted
+        << " (время: " << duration_cast<nanoseconds>(t2 - t1).count() << " нс)\n";
+
+  
+    t1 = steady_clock::now();
+    int countSorted = 0;
+    cout << "Индексы в отсортированном массиве: ";
+    for (int i = 0; i < N; i++) {
+        if (arr[i] == avg) {
+            cout << i << " ";
+            countSorted++;
+        }
+        if (arr[i] > avg) break; 
+    }
+    t2 = steady_clock::now();
+    if (countSorted == 0) cout << "нет";
+    cout << "\nКоличество: " << countSorted
+        << " (время: " << duration_cast<nanoseconds>(t2 - t1).count() << " нс)\n\n";
+
+    cout << "--- 5. Элементы меньше числа a (в отсортированном) ---\n";
+    int a;
+    cout << "Введите число a: ";
+    cin >> a;
+    int lessCount = 0;
+    for (int i = 0; i < N; i++) {
+        if (arr[i] < a) {
+            lessCount++;
+        }
+        else {
+            break;
+        }
+    }
+    cout << "Количество элементов меньше " << a << ": " << lessCount << "\n\n";
+
+    cout << "--- 6. Элементы больше числа b (в отсортированном) ---\n";
+    int b;
+    cout << "Введите число b: ";
+    cin >> b;
+    int greaterCount = 0;
+    for (int i = N - 1; i >= 0; i--) {
+        if (arr[i] > b) {
+            greaterCount++;
+        }
+        else {
+            break;
+        }
+    }
+    cout << "Количество элементов больше " << b << ": " << greaterCount << "\n\n";
+
+    cout << "--- 7. Бинарный поиск vs Линейный поиск ---\n";
+    int target;
+    cout << "Введите число для поиска в отсортированном массиве: ";
+    cin >> target;
+
+    t1 = steady_clock::now();
+    int binIdx = binarySearch(arr, N, target);
+    t2 = steady_clock::now();
+    auto binTime = duration_cast<nanoseconds>(t2 - t1).count();
+
+    t1 = steady_clock::now();
+    int linIdx = linearSearch(arr, N, target);
+    t2 = steady_clock::now();
+    auto linTime = duration_cast<nanoseconds>(t2 - t1).count();
+
+    if (binIdx != -1) {
+        cout << "Число найдено на позиции (индекс): " << binIdx << "\n";
+    }
+    else {
+        cout << "Число в массиве не найдено.\n";
+    }
+    cout << "Время бинарного поиска: " << binTime << " нс\n";
+    cout << "Время линейного поиска: " << linTime << " нс\n";
+
+    return 0;
+}
